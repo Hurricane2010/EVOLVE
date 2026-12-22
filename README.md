@@ -1,187 +1,170 @@
 # EVOLVE
-Electric Vehicle Dynamics & Energy Simulation
-EVOLVE is a C++-based vehicle simulation and analysis platform designed
-to investigate the relationship between vehicle parameters, driving
-behavior, powertrain characteristics, and energy consumption.
+### Electric Vehicle Dynamics & Energy Simulation
 
-The project combines a physics-based vehicle dynamics engine with a
-simplified electric powertrain model and an interactive Python
-dashboard. It supports driving-cycle simulations, analysis of vehicle
-forces and motion, and estimated energy consumption under different
-operating conditions.
+**EVOLVE** is a modular electric vehicle simulation project built to explore the relationship between vehicle dynamics, powertrain characteristics, and energy consumption. It combines a C++ simulation engine with an interactive Python dashboard to model vehicle behavior across driving cycles and visualize performance.
 
-The long-term objective is to provide a framework for evaluating how
-engineering decisions---including vehicle mass, aerodynamic drag,
-rolling resistance, and drivetrain efficiency---influence vehicle
-performance and energy efficiency.
-Features
-Vehicle Dynamics Engine
-- Developed in C++ with modular vehicle and simulation components.
-- Calculates aerodynamic drag, rolling resistance, gravitational
-  forces, drivetrain forces, and braking forces.
-- Computes vehicle acceleration and updates velocity and position
-  through numerical integration.
-- Supports variable road gradients and driving conditions.
-Electric Powertrain Model
-- Simplified electric motor model incorporating torque and power
-  limits.
-- Calculates motor RPM from vehicle velocity, wheel radius, and gear
-  ratio.
-- Accounts for drivetrain gearing and mechanical efficiency.
-- Models the relationship between motor output and vehicle propulsion.
-Driving-Cycle Simulation
-- Supports externally defined driving cycles through CSV input.
-- Includes urban driving-cycle data and an illustrative Laguna
-  Seca-inspired circuit driving profile.
-- Uses a feedback controller to track target vehicle speeds.
-- Records vehicle state, acceleration, forces, and other simulation
-  variables for subsequent analysis.
-Energy Analysis
-- Estimates electrical energy demand from mechanical drivetrain power
-  and assumed drivetrain efficiency.
-- Calculates cumulative energy consumption and normalized consumption
-  in kWh/100 km.
-- Tracks average and peak estimated power demand.
-- Supports investigation of how vehicle and powertrain parameters
-  affect energy requirements.
-Interactive Visualization Dashboard
-Built using Python, Dash, and Plotly.
-- Interactive, tabbed analysis interface.
-- Vehicle velocity, acceleration, position, and force visualizations.
-- Estimated battery power and cumulative energy analysis.
-- Interactive 3D visualization of an illustrative Laguna Seca circuit.
-- Simulation playback and adjustable analysis parameters.
-Engineering & Mathematical Models
-Longitudinal Vehicle Dynamics
-The simulation calculates the longitudinal forces acting on the vehicle.
+---
 
-Aerodynamic drag
+## Overview
 
-\(F_d=-`\frac{1}{2}`{=tex}`\rho `{=tex}C_d A v\|v\|\)
+EVOLVE simulates the longitudinal dynamics of an electric vehicle under changing driving conditions. The simulation accounts for the forces acting on the vehicle, calculates motor output based on powertrain constraints, and tracks vehicle behavior over time.
 
-Rolling resistance
+The project also includes an interactive dashboard for exploring simulation results, comparing vehicle parameters, and visualizing performance across a Laguna Seca-inspired driving cycle.
+
+## Features
+
+- **Vehicle Dynamics:** Models acceleration, velocity, and position over time.
+- **Force Modeling:** Accounts for aerodynamic drag, rolling resistance, road gradients, and braking.
+- **Electric Powertrain:** Calculates motor RPM, torque limitations, gear reduction, and drivetrain losses.
+- **Driving Cycle Simulation:** Processes time-based target velocity and road gradient data.
+- **Energy Analysis:** Estimates power demand and cumulative energy consumption.
+- **Interactive Dashboard:** Visualizes vehicle performance, force distributions, and energy behavior.
+- **3D Track Visualization:** Displays an illustrative Laguna Seca-inspired circuit and elevation profile.
+
+## Physical Model
+
+EVOLVE uses a longitudinal vehicle dynamics model based on Newton's second law:
+
 \[
-F_r=-C\_{rr}mg`\cos`{=tex}(`\theta`{=tex})`\operatorname{sign}`{=tex}(v)
+F_{\text{net}} = F_{\text{drive}} + F_{\text{drag}} + F_{\text{rolling}} + F_{\text{grade}} + F_{\text{brake}}
 \]
-Gravitational force along the road
 
-\(F_g=-mg`\sin`{=tex}(`\theta`{=tex})\)
+\[
+a = \frac{F_{\text{net}}}{m}
+\]
 
-Vehicle acceleration
+The simulation accounts for the following forces:
 
-\(a=`\frac{F_{\text{net}}}{m}`{=tex}\)
+| Force | Model |
+|---|---|
+| Aerodynamic drag | \(F_d = -\frac{1}{2}\rho C_d A v\|v\|\) |
+| Rolling resistance | \(F_r = -C_{rr}mg\cos(\theta)\operatorname{sign}(v)\) |
+| Road gradient | \(F_g = -mg\sin(\theta)\) |
+| Braking | Force opposing vehicle motion |
+| Drive force | \(F_{\text{drive}} = T_{\text{wheel}}/r_{\text{wheel}}\) |
 
 Where:
-- (m): vehicle mass
-- (\rho{=tex}): air density
-- (C_d): aerodynamic drag coefficient
-- (A): vehicle frontal area
-- (C_{rr}): rolling resistance coefficient
-- (v): vehicle velocity
-- (\theta{=tex}): road gradient
-Vehicle state is updated using numerical time integration.
-Motor and Drivetrain
-Motor RPM is calculated using vehicle speed, wheel radius, and
-drivetrain gear ratio.
 
-The motor model applies torque and power constraints. Wheel torque is
-calculated as:
+- \(m\) = vehicle mass
+- \(v\) = vehicle velocity
+- \(\rho\) = air density
+- \(C_d\) = aerodynamic drag coefficient
+- \(A\) = frontal area
+- \(C_{rr}\) = rolling resistance coefficient
+- \(\theta\) = road angle
+- \(T_{\text{wheel}}\) = wheel torque
 
-\(T\_{`\text{wheel}`{=tex}}=T\_{`\text{motor}`{=tex}}G`\eta`{=tex}\)
+### Powertrain Model
 
-Where (G) is the gear ratio and (\eta{=tex}) is drivetrain efficiency.
+The motor model calculates rotational speed from vehicle velocity, wheel radius, and gear ratio. Available torque is constrained by maximum motor torque and maximum motor power.
 
-The resulting wheel torque is converted into longitudinal driving force:
-\[
-F\_{`\text{drive}`{=tex}}=`\frac{T_{\text{wheel}}}{r_{\text{wheel}}}`{=tex}
-\]
-Energy Estimation
-Estimated mechanical power delivered to the wheels is:
+At higher motor speeds, torque is limited by the motor's maximum power output. Wheel torque is then calculated using the gear ratio and drivetrain efficiency.
 
-\(P\_{`\text{mechanical}`{=tex}}=F\_{`\text{drive}`{=tex}}v\)
+### Numerical Integration
 
-Estimated electrical power demand is calculated using an assumed
-drivetrain efficiency, with an additional auxiliary power load.
+Vehicle state is updated using a semi-implicit Euler integration method, allowing acceleration to update velocity before velocity is used to update position.
 
-Cumulative energy consumption is obtained by integrating estimated
-electrical power over time.
-Technology Stack
-  Component              Technology
-  Simulation engine      C++
-Programming standard   C++17
-Dashboard              Python, Dash
-Data processing        NumPy, Pandas
-Visualization          Plotly
-Input/output           CSV
-Project Structure
+## Dashboard
+
+The Python dashboard provides an interactive interface for examining simulation output.
+
+| Dashboard | Visualizations |
+|---|---|
+| **Dynamics** | Velocity, acceleration, and position |
+| **Forces** | Individual forces and net force |
+| **Energy** | Estimated battery power and cumulative energy |
+| **Track** | 3D circuit visualization and elevation profile |
+
+The dashboard is built with **Dash** and **Plotly**, allowing graphs to be explored interactively.
+
+## Technology Stack
+
+- **C++17** — Core simulation engine and vehicle physics
+- **Python** — Data processing and visualization
+- **Dash** — Interactive dashboard
+- **Plotly** — Dynamic graphs and 3D visualization
+- **Pandas / NumPy** — Simulation data processing
+
+## Project Structure
+
+```text
 EVOLVE/
+│
+├── Analysis/
+│   └── dashboard.py
+│
 ├── Simulation/
 │   ├── Simulation.cpp
-│   └── Simulation.h
+│   ├── Simulation.h
+│   └── ...
+│
 ├── Vehicle/
 │   └── Powertrain/
 │       ├── Motor.cpp
 │       ├── Motor.h
 │       └── MotorConstants.h
-├── Analysis/
-│   ├── dashboard.py
-│   └── assets/
+│
+├── EVOLVE_driving_cycle.csv
 ├── SimData.csv
 └── README.md
-The tree shows the principal components. Additional source files and
-data files may be present in the repository.
-Installation & Usage
-Requirements
+```
+
+## Getting Started
+
+### Requirements
+
 - C++17-compatible compiler
 - Python 3
-- pip
+- Required Python packages: Dash, Plotly, Pandas, and NumPy
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Hurricane2010/EVOLVE.git
+cd EVOLVE
+```
+
 Install the Python dependencies:
-python3 -m pip install dash plotly pandas numpy
-Running the Simulation
-Compile the C++ simulation using a C++17-compatible compiler and run the
-resulting executable.
 
-The simulation produces CSV output used by the analysis dashboard. Keep
-the output file at the path expected by dashboard.py.
-Running the Dashboard
-Navigate to the Analysis directory:
+```bash
+pip install dash plotly pandas numpy
+```
+
+Compile the C++ simulation using a C++17-compatible compiler, ensuring that the source files and relative include paths are preserved.
+
+Run the simulation to generate the output data, then launch the dashboard:
+
+```bash
 cd Analysis
-Launch the dashboard:
-python3 dashboard.py
-Open the local dashboard at:
-http://127.0.0.1:8050/
-Current Limitations
-EVOLVE is an engineering simulation and analysis framework, not a
-validated commercial vehicle simulator.
+python dashboard.py
+```
 
-The current implementation uses simplified models and assumptions:
-- Motor efficiency is represented using an assumed efficiency value
-  rather than a detailed efficiency map.
-- Battery behavior does not yet incorporate voltage limits, state of
-  charge, thermal dynamics, or detailed electrical losses.
-- Regenerative braking is not fully modeled.
-- Tire dynamics, traction limits, suspension behavior, and lateral
-  vehicle dynamics are outside the current model scope.
-- The driving-cycle controller tracks target velocity rather than
-  solving a complete vehicle trajectory optimization problem.
-- The Laguna Seca visualization is illustrative geometry, not surveyed
-  GPS or telemetry data.
-These limitations define opportunities for further development and model
-validation.
-Future Development
+Open the local address displayed in the terminal to view the dashboard.
+
+## Assumptions & Limitations
+
+EVOLVE is an evolving simulation project. Its current implementation uses several simplified models:
+
+- Longitudinal vehicle dynamics are modeled; full vehicle handling and lateral dynamics are not included.
+- The motor model uses torque and power constraints rather than a measured motor efficiency map.
+- Energy consumption is estimated using drivetrain assumptions and simplified auxiliary loads.
+- Battery characteristics such as state of charge, thermal behavior, and voltage limitations are not fully modeled.
+- The Laguna Seca-inspired driving cycle and track visualization use estimated, illustrative data rather than official vehicle telemetry or surveyed track geometry.
+
+These assumptions make the project useful for exploring vehicle dynamics and comparative simulation, but its results should not be interpreted as validated real-world vehicle performance.
+
+## Future Development
+
 Potential extensions include:
-- Vehicle parameter sensitivity analysis.
-- Automated vehicle parameter optimization.
-- Detailed motor efficiency maps and battery models.
-- Regenerative braking and energy recovery.
-- Improved vehicle dynamics and tire models.
-- Validation against real-world vehicle telemetry.
-- Expanded driving-cycle comparisons.
-Project Objective
-EVOLVE explores how computational modeling can be used to understand and
-evaluate electric vehicle engineering decisions.
 
-By connecting vehicle physics, powertrain behavior, driving conditions,
-and energy analysis in one simulation environment, the project provides
-a foundation for investigating the trade-offs between vehicle
-performance and efficiency.
+- Vehicle parameter sensitivity analysis
+- Motor efficiency mapping and regenerative braking
+- Battery state-of-charge and thermal modeling
+- Improved driving-cycle control strategies
+- Parameter optimization for performance and energy efficiency
+
+---
+
+*EVOLVE is an independent engineering project exploring electric vehicle simulation, powertrain modeling, and energy analysis.*
