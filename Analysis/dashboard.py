@@ -545,7 +545,7 @@ app.layout = html.Div(
                     ], style={"display": "grid", "gridTemplateColumns": "minmax(0, 1.55fr) minmax(0, 1fr)", "gap": "8px", "height": "100%", "minHeight": "0"}),
                     html.Div("Track outline and turn locations are an illustrative reconstruction based on the published circuit layout, not GPS survey geometry. Elevation is relative to the start/finish point and vertically exaggerated 2.5× in this 3D view.", style={"fontSize": "10px", "color": MUTED, "padding": "3px 8px"}),
                 ], style={"height": "100%", "paddingTop": "8px"}), style={"height": "100%"}),
-            ]),,
+            ]),
             ],
         ),
         dcc.Interval(id="playback-interval", interval=66, n_intervals=0, disabled=True),
@@ -555,7 +555,7 @@ app.layout = html.Div(
 )
 
 
- ==================================================
+# ==================================================
 # PLAY / PAUSE
 # ==================================================
 
