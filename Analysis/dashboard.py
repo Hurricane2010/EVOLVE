@@ -190,27 +190,28 @@ TURN_MARKERS = [(name, x * track_scale, z * track_scale) for name, x, z in TURN_
 # STYLING / PLOTLY FIGURES
 # ==================================================
 
-BG = "#090D14"
-PANEL = "#111925"
-TEXT = "#E8EEF7"
-MUTED = "#91A0B5"
-ACCENT = "#66D9C2"
-BLUE = "#72A7FF"
-ORANGE = "#F3B56B"
-GRID = "#263448"
+BG = "#171A1D"
+PANEL = "#202428"
+SURFACE = "#262B30"
+TEXT = "#E5E8EA"
+MUTED = "#9AA3AA"
+ACCENT = "#B8C98A"
+BLUE = "#8FAFC2"
+ORANGE = "#D4A477"
+GRID = "#353C42"
 MAX_PLOT_POINTS = 1800
 
 GRAPH_LAYOUT = dict(
     template="plotly_dark",
     paper_bgcolor=PANEL,
     plot_bgcolor=PANEL,
-    font=dict(color=TEXT, family="Arial"),
+    font=dict(color=TEXT, family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", size=11),
     margin=dict(l=48, r=16, t=42, b=38),
-    hovermode="x",
+    hovermode="x unified",
     uirevision="evolve",
     showlegend=False,
-    xaxis=dict(gridcolor=GRID, zerolinecolor=GRID, title_font=dict(size=10)),
-    yaxis=dict(gridcolor=GRID, zerolinecolor=GRID, title_font=dict(size=10)),
+    xaxis=dict(gridcolor=GRID, zerolinecolor=GRID, title_font=dict(size=10, color=MUTED), tickfont=dict(size=9, color=MUTED), showline=True, linecolor=GRID),
+    yaxis=dict(gridcolor=GRID, zerolinecolor=GRID, title_font=dict(size=10, color=MUTED), tickfont=dict(size=9, color=MUTED), showline=False),
 )
 
 
@@ -416,7 +417,7 @@ def build_prefix_figures(index):
 
 def make_metric(label, value, unit=""):
     return html.Div([
-        html.Div(label, style={"fontSize": "9px", "letterSpacing": "1.2px", "color": MUTED}),
+        html.Div(label, style={"fontSize": "9px", "fontWeight": "650", "letterSpacing": "0.85px", "color": MUTED}),
         html.Div([
             html.Span(value, style={"fontSize": "21px", "fontWeight": "700"}),
             html.Span((" " + unit) if unit else "", style={"fontSize": "10px", "color": MUTED}),
@@ -442,44 +443,81 @@ BUTTON_STYLE = {
 
 app.layout = html.Div(
     style={
-        "background": "radial-gradient(ellipse at top left, #142437 0%, " + BG + " 48%)",
-        "color": TEXT, "height": "100vh", "minHeight": "700px",
-        "boxSizing": "border-box", "overflow": "hidden",
-        "padding": "12px 18px", "fontFamily": "Arial, sans-serif",
-        "display": "flex", "flexDirection": "column", "gap": "8px",
+        "backgroundColor": BG, "color": TEXT, "height": "100vh", "minHeight": "720px",
+        "boxSizing": "border-box", "overflow": "hidden", "padding": "0",
+        "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
+        "display": "flex", "flexDirection": "row",
     },
     children=[
-        html.Div(
-            style={"display": "flex", "justifyContent": "space-between", "alignItems": "center", "flex": "0 0 auto"},
+        html.Aside(
+            style={
+                "width": "252px", "minWidth": "252px", "height": "100%",
+                "boxSizing": "border-box", "backgroundColor": "#1D2125",
+                "borderRight": "1px solid #353C42", "padding": "22px 17px",
+                "display": "flex", "flexDirection": "column", "gap": "19px",
+                "overflowY": "auto",
+            },
             children=[
                 html.Div([
-                    html.Div("EVOLVE", style={"fontSize": "24px", "fontWeight": "800", "letterSpacing": "5px", "lineHeight": "1.1"}),
-                    html.Div("VEHICLE DYNAMICS  /  SIMULATION CONTROL", style={"fontSize": "9px", "letterSpacing": "2px", "color": MUTED, "marginTop": "4px"}),
+                    html.Div("EVOLVE", style={"fontSize": "23px", "fontWeight": "750", "letterSpacing": "2.4px", "lineHeight": "1.1"}),
+                    html.Div("VEHICLE DYNAMICS", style={"fontSize": "9px", "letterSpacing": "1.45px", "color": MUTED, "marginTop": "6px"}),
                 ]),
-                html.Div("SIMULATION ANALYSIS", style={"fontSize": "10px", "letterSpacing": "1.5px", "color": ACCENT, "border": "1px solid #28534F", "borderRadius": "20px", "padding": "7px 12px"}),
+                html.Div(style={"height": "1px", "backgroundColor": "#353C42"}),
+                html.Div([
+                    html.Div("SIMULATION CONTROL", style={"fontSize": "10px", "fontWeight": "700", "letterSpacing": "1.1px", "color": MUTED, "marginBottom": "10px"}),
+                    html.Div([
+                        html.Button("▶  PLAY", id="play-button", n_clicks=0, style={**BUTTON_STYLE, "backgroundColor": ACCENT, "color": "#171B16", "border": "1px solid " + ACCENT, "flex": "1"}),
+                        html.Button("↺", id="reset-button", n_clicks=0, title="Reset simulation", style={**BUTTON_STYLE, "marginLeft": "6px", "width": "42px", "padding": "9px 0"}),
+                    ], style={"display": "flex", "width": "100%"}),
+                ]),
+                html.Div([
+                    html.Div("PLAYBACK SPEED", style={"fontSize": "9px", "fontWeight": "700", "letterSpacing": "0.9px", "color": MUTED, "marginBottom": "7px"}),
+                    dcc.Dropdown(id="speed", options=[{"label": str(v) + "×", "value": v} for v in [0.25, 0.5, 1, 2, 5]], value=1, clearable=False, style={"color": "#202428", "fontSize": "12px"}),
+                ]),
+                html.Div([
+                    html.Div("DRIVETRAIN EFFICIENCY", style={"fontSize": "9px", "fontWeight": "700", "letterSpacing": "0.8px", "color": MUTED, "marginBottom": "5px"}),
+                    html.Div("Assumed motor + drivetrain efficiency", style={"fontSize": "10px", "color": MUTED, "lineHeight": "1.4", "marginBottom": "10px"}),
+                    dcc.Slider(id="efficiency", min=0.75, max=0.98, step=0.01, value=0.90, marks={0.75: "75%", 0.9: "90%", 0.98: "98%"}, tooltip={"placement": "bottom", "always_visible": False}),
+                ]),
+                html.Div([
+                    html.Div("SIMULATION TIMELINE", style={"fontSize": "9px", "fontWeight": "700", "letterSpacing": "0.9px", "color": MUTED, "marginBottom": "8px"}),
+                    dcc.Slider(id="time-slider", min=0, max=len(df) - 1, step=1, value=0, marks=None, tooltip={"placement": "bottom", "always_visible": False}),
+                    html.Div(id="time-display", style={"fontSize": "11px", "fontWeight": "600", "color": ACCENT, "fontVariantNumeric": "tabular-nums", "marginTop": "10px"}),
+                ]),
+                html.Div(style={"height": "1px", "backgroundColor": "#353C42"}),
+                html.Div([
+                    html.Div("DATASET", style={"fontSize": "9px", "fontWeight": "700", "letterSpacing": "1px", "color": MUTED, "marginBottom": "8px"}),
+                    html.Div("Laguna Seca driving cycle", style={"fontSize": "12px", "fontWeight": "600"}),
+                    html.Div("{:,} samples".format(len(df)), style={"fontSize": "10px", "color": MUTED, "marginTop": "4px"}),
+                    html.Div("Δt  {:.3f} s".format(DT), style={"fontSize": "10px", "color": MUTED, "marginTop": "3px"}),
+                    html.Div("Longitudinal model", style={"fontSize": "10px", "color": MUTED, "marginTop": "3px"}),
+                ]),
+                html.Div(style={"flex": "1"}),
+                html.Div([
+                    html.Div("MODEL STATUS", style={"fontSize": "9px", "fontWeight": "700", "letterSpacing": "1px", "color": MUTED, "marginBottom": "7px"}),
+                    html.Div([html.Span(style={"display": "inline-block", "width": "7px", "height": "7px", "borderRadius": "50%", "backgroundColor": ACCENT, "marginRight": "7px"}), html.Span("RESULTS LOADED", style={"fontSize": "10px", "letterSpacing": "0.5px"})]),
+                    html.Div("SimData.csv", style={"fontSize": "10px", "color": MUTED, "marginTop": "5px", "paddingLeft": "14px"}),
+                ]),
             ],
         ),
-        html.Div(id="metrics", style={"display": "grid", "gridTemplateColumns": "repeat(4, minmax(0, 1fr))", "gap": "7px", "flex": "0 0 auto"}),
-        html.Div(style=card_style({
-            "display": "grid", "gridTemplateColumns": "auto auto minmax(150px, 190px) minmax(120px, 1fr) auto",
-            "alignItems": "center", "gap": "12px", "flex": "0 0 auto",
-        }), children=[
-            html.Div([
-                html.Button("▶ PLAY", id="play-button", n_clicks=0, style={**BUTTON_STYLE, "backgroundColor": ACCENT, "color": "#07151A", "border": "none"}),
-                html.Button("↺ RESET", id="reset-button", n_clicks=0, style={**BUTTON_STYLE, "marginLeft": "7px"}),
-            ]),
-            html.Div([
-                html.Div("PLAYBACK SPEED", style={"fontSize": "9px", "color": MUTED, "letterSpacing": "1px", "marginBottom": "4px"}),
-                dcc.Dropdown(id="speed", options=[{"label": str(v) + "×", "value": v} for v in [0.25, 0.5, 1, 2, 5]], value=1, clearable=False, style={"width": "95px", "color": "#111827", "fontSize": "12px"}),
-            ]),
-            html.Div([
-                html.Div("MOTOR / DRIVETRAIN EFFICIENCY", style={"fontSize": "9px", "color": MUTED, "letterSpacing": "0.7px", "marginBottom": "1px"}),
-                dcc.Slider(id="efficiency", min=0.75, max=0.98, step=0.01, value=0.90, marks={0.75: "75%", 0.9: "90%", 0.98: "98%"}, tooltip={"placement": "bottom", "always_visible": False}),
-            ]),
-            dcc.Slider(id="time-slider", min=0, max=len(df) - 1, step=1, value=0, marks=None, tooltip={"placement": "bottom", "always_visible": False}),
-            html.Div(id="time-display", style={"fontSize": "11px", "fontWeight": "bold", "color": ACCENT, "whiteSpace": "nowrap"}),
-        ]),
-        dcc.Tabs(id="analysis-tabs", value="dynamics", parent_style={"flex": "1 1 auto", "minHeight": "0", "display": "flex", "flexDirection": "column"},
+        html.Main(
+            style={"flex": "1", "minWidth": "0", "height": "100%", "boxSizing": "border-box", "padding": "20px 24px 18px", "display": "flex", "flexDirection": "column", "gap": "13px", "overflow": "hidden"},
+            children=[
+                html.Div(
+                    style={"display": "flex", "justifyContent": "space-between", "alignItems": "flex-end", "flex": "0 0 auto"},
+                    children=[
+                        html.Div([
+                            html.Div("ANALYSIS WORKSPACE", style={"fontSize": "9px", "fontWeight": "700", "letterSpacing": "1.3px", "color": MUTED, "marginBottom": "5px"}),
+                            html.Div("Vehicle dynamics", style={"fontSize": "21px", "fontWeight": "650", "letterSpacing": "-0.35px"}),
+                        ]),
+                        html.Div([
+                            html.Div("CYCLE  /  LAGUNA SECA", style={"fontSize": "9px", "fontWeight": "600", "letterSpacing": "0.8px", "color": MUTED, "textAlign": "right"}),
+                            html.Div("SIMULATION RESULTS", style={"fontSize": "9px", "letterSpacing": "0.8px", "color": ACCENT, "textAlign": "right", "marginTop": "5px"}),
+                        ]),
+                    ],
+                ),
+                html.Div(id="metrics", style={"display": "grid", "gridTemplateColumns": "repeat(4, minmax(0, 1fr))", "gap": "7px", "flex": "0 0 auto"}),
+                        dcc.Tabs(id="analysis-tabs", value="dynamics", parent_style={"flex": "1 1 auto", "minHeight": "0", "display": "flex", "flexDirection": "column"},
             content_style={"height": "100%", "minHeight": "0", "display": "flex", "flexDirection": "column"},
             colors={"border": "#243247", "primary": ACCENT, "background": PANEL},
             children=[
@@ -506,7 +544,9 @@ app.layout = html.Div(
                     ], style={"display": "grid", "gridTemplateColumns": "minmax(0, 1.55fr) minmax(0, 1fr)", "gap": "8px", "height": "100%", "minHeight": "0"}),
                     html.Div("Track outline and turn locations are an illustrative reconstruction based on the published circuit layout, not GPS survey geometry. Elevation is relative to the start/finish point and vertically exaggerated 2.5× in this 3D view.", style={"fontSize": "10px", "color": MUTED, "padding": "3px 8px"}),
                 ], style={"height": "100%", "paddingTop": "8px"}), style={"height": "100%"}),
-            ]),
+            ]),,
+            ],
+        ),
         dcc.Interval(id="playback-interval", interval=66, n_intervals=0, disabled=True),
         dcc.Store(id="playing", data=False),
         dcc.Store(id="rendered-index", data=-1),
@@ -514,7 +554,7 @@ app.layout = html.Div(
 )
 
 
-# ==================================================
+ ==================================================
 # PLAY / PAUSE
 # ==================================================
 
