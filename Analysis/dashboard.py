@@ -366,8 +366,6 @@ def track_3d_figure(index):
             font=dict(size=10)
         ),
         "scene": dict(
-            # Keep the user's orbit/pan/zoom state when the vehicle marker updates.
-            uirevision="evolve-track-camera",
             bgcolor=PANEL,
             xaxis=dict(visible=False),
             yaxis=dict(visible=False),
